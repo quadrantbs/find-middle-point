@@ -1,50 +1,27 @@
-import { useEffect } from "react";
-import { useLocationContext } from "../context/LocationContext";
+import { X } from 'lucide-react'
 
-export default function LocationList() {
-  const {
-    locations,
-    setLocations,
-    setMiddlePoint,
-    setPlaces,
-    setIsLoading,
-    setSearchRadius,
-  } = useLocationContext();
-
-  const removeLocation = (index) => {
-    const newLocations = [...locations];
-    newLocations.splice(index, 1);
-    setLocations(newLocations);
-  };
-
-  useEffect(() => {
-    if (locations.length < 1) {
-      setMiddlePoint(null);
-      setPlaces([]);
-      setIsLoading(false);
-      setSearchRadius(400);
-      return;
-    }
-  }, [locations]);
-
+export default function LocationList({ locations, remove, select }) {
   return (
-    <ul className="mt-2 space-y-1">
-      {locations.map((loc, idx) => (
-        <li key={idx} className="text-sm">
-          <div className="flex items-center justify-between bg-primary text-primary-content rounded px-2 py-1">
-            <span>
-              {loc.name ||
-                `Lat: ${loc.lat.toFixed(3)}, Lng: ${loc.lng.toFixed(3)}`}
-            </span>
-            <button
-              className="btn btn-xs btn-error"
-              onClick={() => removeLocation(idx)}
-            >
-              Remove
-            </button>
-          </div>
+    <ol>
+      {locations.map((loc, index) => (
+        <li className="origin flex items-center gap-2" key={loc.id}>
+          <button
+            className="flex items-center gap-3 min-w-0 grow"
+            onClick={() => select(loc)}
+            title={loc.name}
+          >
+            <span className="number">{index + 1}</span>
+            <span className="truncate">{loc.loading ? 'Finding address…' : loc.name}</span>
+          </button>
+          <button
+            className="icon"
+            aria-label={'Remove location ' + (index + 1)}
+            onClick={() => remove(loc.id)}
+          >
+            <X size={17} />
+          </button>
         </li>
       ))}
-    </ul>
-  );
+    </ol>
+  )
 }

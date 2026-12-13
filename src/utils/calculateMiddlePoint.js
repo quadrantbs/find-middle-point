@@ -18,6 +18,7 @@ export const calculateMiddlePoint = (coords) => {
 
   const lng = Math.atan2(y, x);
   const hyp = Math.sqrt(x * x + y * y);
+  if (Math.hypot(hyp, z) < 1e-12) return null;
   const lat = Math.atan2(z, hyp);
 
   return { lat: (lat * 180) / Math.PI, lng: (lng * 180) / Math.PI };

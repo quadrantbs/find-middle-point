@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 154" fill="none">
+  <defs>
+    <linearGradient id="paper" x2=".3" y2="1"><stop stop-color="#e8e5ff"/><stop offset="1" stop-color="#c9c4fc"/></linearGradient>
+    <linearGradient id="purple" x1="0" y1="0" x2=".8" y2=".9"><stop stop-color="#9279ff"/><stop offset=".8" stop-color="#623bea"/><stop offset="1" stop-color="#4924c7"/></linearGradient>
+    <linearGradient id="orange" x2=".6" y2="1"><stop stop-color="#ffb256"/><stop offset="1" stop-color="#ff6939"/></linearGradient>
+    <path id="pin" fill-rule="evenodd" d="M0 0C-6-7-21-23-21-36a21 21 0 0 1 42 0C21-23 6-7 0 0ZM0-27a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z"/>
+    <g id="tree"><rect width="3" height="11" x="-1.5" y="-10" rx="1" fill="#588e82"/><path d="M0-28C-5-28-12-6 0-6s5-22 0-22" fill="#55cba1"/><path d="M0-28V-6C12-6 5-28 0-28" fill="#31ae89"/></g>
+  </defs>
+  <path d="M26 93a37 37 0 0 1 23-55c31-7 49 15 72-6s65-31 80 3 43 15 39 52-63 42-106 39S40 130 26 93" fill="#f4f2ff"/>
+  <g fill="#d7d2fa"><path d="M19 54q0-6 7-6c2-11 17-12 20-2q11 0 11 8Z"/><path d="M117 30q0-5 5-5c3-8 13-7 15 0q7 0 7 5Z"/></g>
+  <path d="m25 122 79 23 56-17 72 9-28-72-51-8-50 14-48-11Z" fill="#d6d0f5"/>
+  <g stroke="white" stroke-width="4" stroke-linejoin="round">
+    <path d="m25 116 79 23 56-17 72 9-28-72-51-8-50 14-48-11Z" fill="url(#paper)"/>
+    <path d="m104 139-1-74 50-14 7 71Z" fill="#b7adf5"/>
+    <path d="m36 94 66 18 54-19 63 10M82 61l-15 67m63-69 2 70m48-74 18 71"/>
+  </g>
+  <path d="m39 93 14-29 21 4-6 32Z" fill="#9be0c1"/>
+  <path d="m164 119-2-22 27 4 6 22Z" fill="#a1e4c7"/>
+  <path d="M72 99q18-21 36-8c18 13 28 27 41 13s-1-20 30-27" stroke="#623bea" stroke-width="3" stroke-dasharray="4 6" stroke-linecap="round"/>
+  <g fill="#4836a9" opacity=".25"><ellipse cx="72" cy="100" rx="13" ry="4"/><ellipse cx="179" cy="78" rx="13" ry="4"/></g>
+  <use href="#tree" transform="translate(212 93)"/><use href="#tree" transform="translate(226 96) scale(.68)"/><use href="#tree" transform="translate(38 108) scale(.8)"/>
+  <g transform="translate(72 100) rotate(-9)"><circle cy="-36" r="12" fill="white"/><use href="#pin" fill="url(#purple)"/></g>
+  <g transform="translate(179 78) rotate(8)"><circle cy="-36" r="12" fill="white"/><use href="#pin" fill="url(#orange)"/></g>
+  <circle cx="129" cy="107" r="7" stroke="white" stroke-width="3" fill="#6343ec"/>
+  <path d="M100 22v12m-6-6h12m124 7v10m-5-5h10M18 77v8m-4-4h8" stroke="#b8acf8" stroke-width="3" stroke-linecap="round"/>
+</svg>

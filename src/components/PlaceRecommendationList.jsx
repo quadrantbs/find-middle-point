@@ -1,54 +1,171 @@
-import { useLocationContext } from "../context/LocationContext";
+import { useEffect, useState } from 'react'
+import {
+  ArrowUpRight,
+  Check,
+  Coffee,
+  Film,
+  Link2,
+  LoaderCircle,
+  ShoppingBag,
+  Soup,
+  Utensils,
+} from 'lucide-react'
+import { categories, fixedRadii, formatDistance, mapsLink } from '../utils/places'
 
-export default function PlaceRecommendationList() {
-  const { places, handlePanTo } = useLocationContext();
+const icons = { cafe: Coffee, restaurant: Utensils, fast_food: Soup, mall: ShoppingBag, cinema: Film }
+const meters = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 })
+
+function CopyLink({ target, label }) {
+  const [status, setStatus] = useState('')
+  const url = mapsLink(target)
+  useEffect(() => {
+    if (status !== 'copied') return
+    const timer = setTimeout(() => setStatus(''), 2500)
+    return () => clearTimeout(timer)
+  }, [status])
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url)
+      setStatus('copied')
+    } catch {
+      setStatus('manual')
+    }
+  }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+    <>
+      <button
+        className="link copy"
+        onClick={copy}
+        aria-label={'Copy link to ' + (target.name || 'midpoint')}
+      >
+        {status === 'copied' ? <Check size={15} /> : <Link2 size={15} />}
+        <span aria-live="polite">{status === 'copied' ? 'Copied' : label}</span>
+      </button>
+      {status === 'manual' && (
+        <label className="manual-copy">
+          Copy this link manually
+          <input readOnly value={url} onFocus={(e) => e.target.select()} />
+        </label>
+      )}
+    </>
+  )
+}
+
+export default function PlaceRecommendationList({
+  result,
+  locations,
+  places,
+  select,
+  center,
+  focus,
+  options,
+  changeOptions,
+}) {
+  return (
+    <section className="results">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2>Nearby places</h2>
+        <CopyLink key={mapsLink(center)} target={center} label="Copy midpoint link" />
+      </div>
+      <div className="search-options">
+        <select
+          value={options.category}
+          aria-label="Place category"
+          onChange={(e) => changeOptions({ category: e.target.value })}
+        >
+          <option value="">All categories</option>
+          {Object.entries(categories).map(([key, label]) => (
+            <option key={key} value={key}>
+              {label}
+            </option>
+          ))}
+        </select>
+        <select
+          value={options.radius}
+          aria-label="Search radius"
+          onChange={(e) => changeOptions({ radius: Number(e.target.value) })}
+        >
+          <option value={0}>Auto radius</option>
+          {fixedRadii.map((r) => (
+            <option key={r} value={r}>
+              {formatDistance(r)} radius
+            </option>
+          ))}
+        </select>
+      </div>
+      <div className="sort-mode" role="group" aria-label="Sort places">
+        <button aria-pressed={!options.balanced} onClick={() => changeOptions({ balanced: false })}>
+          Closest to midpoint
+        </button>
+        <button aria-pressed={options.balanced} onClick={() => changeOptions({ balanced: true })}>
+          Balance distances
+        </button>
+      </div>
+      {result.loading ? (
+        <div className="notice" role="status">
+          <LoaderCircle className="animate-spin" /> Searching within {formatDistance(result.radius)}…
+        </div>
+      ) : result.error ? (
+        <div className="notice" role="alert">
+          Couldn’t load nearby places.
+          <button className="link" onClick={result.retry}>
+            Try again
+          </button>
+        </div>
+      ) : !places.length ? (
+        <p className="notice" role="status">
+          No matching places within {formatDistance(result.radius)}.
+        </p>
+      ) : (
+        <p>{formatDistance(result.radius)} radius · Straight-line distances from each pin</p>
+      )}
       {places.map((place) => {
-        const typeLabel =
-          place.type
-            ?.replace(/_/g, " ")
-            .split(" ")
-            .map((w) => w[0].toUpperCase() + w.slice(1))
-            .join(" ") || "Tempat Tidak Diketahui";
-
-        const displayName = place.name || typeLabel;
-
+        const Icon = icons[place.category]
         return (
-          <div
-            key={place.id}
-            className="card bg-base-100 shadow hover:shadow-warning transition-shadow duration-300"
-          >
-            <div className="card-body">
-              <h2 className="card-title text-base">{displayName}</h2>
-              <div className="flex gap-2 mt-1">
-                <span className="badge badge-success">Rekomendasi</span>
-                <span className="badge badge-outline">{typeLabel}</span>
-              </div>
-              <p className="text-xs text-gray-500 mt-1">
-                Lat: {place.lat?.toFixed(4)}, Lng: {place.lng?.toFixed(4)}
-              </p>
-              <div className="flex flex-wrap gap-2 mt-2">
-                <button
-                  className="btn btn-sm btn-outline btn-warning"
-                  onClick={() => handlePanTo(place.lat, place.lng, place.id)}
+          <article key={place.id} className={focus?.id === place.id ? 'active' : ''}>
+            <button
+              className="place"
+              onClick={() => select(place)}
+              aria-label={'Show ' + place.name + ' on the map'}
+            >
+              <span className="place-icon">
+                <Icon size={19} />
+              </span>
+              <span className="min-w-0">
+                <strong>{place.name}</strong>
+                <small>
+                  {categories[place.category]} ·{' '}
+                  {options.balanced
+                    ? meters.format(place.farthest) + ' m from the farthest pin'
+                    : formatDistance(place.distance) + ' from the midpoint'}
+                </small>
+              </span>
+            </button>
+            <div className="distances flex items-center flex-wrap gap-2">
+              {locations.map((loc, i) => (
+                <span
+                  key={loc.id}
+                  title={loc.name}
+                  className={options.balanced && place.distances[i] === place.farthest ? 'farthest' : ''}
                 >
-                  Show on Map
-                </button>
-                <a
-                  href={`https://www.google.com/maps?q=${place.lat},${place.lng}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn btn-sm btn-outline btn-info"
-                >
-                  Open in Google Maps
-                </a>
-              </div>
+                  <b>{i + 1}</b>{' '}
+                  {options.balanced
+                    ? meters.format(place.distances[i]) + ' m'
+                    : formatDistance(place.distances[i])}
+                </span>
+              ))}
             </div>
-          </div>
-        );
+            <div className="place-actions">
+              <CopyLink target={place} label="Copy link" />
+              <a href={mapsLink(place)} target="_blank" rel="noreferrer">
+                Google Maps <ArrowUpRight size={14} />
+              </a>
+            </div>
+          </article>
+        )
       })}
-    </div>
-  );
+    </section>
+  )
 }

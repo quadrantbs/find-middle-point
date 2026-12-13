@@ -1,72 +1,77 @@
-import { useLocationContext } from "../context/LocationContext";
-import { useState, useRef } from "react";
+import { useEffect, useRef, useState } from 'react'
+import { Search, MapPin, LoaderCircle, X } from 'lucide-react'
+import { searchAddress } from '../utils/geocoding'
 
-export default function LocationInput() {
-  const { locations, setLocations } = useLocationContext();
-  const [query, setQuery] = useState("");
-  const [results, setResults] = useState([]);
-  const debounceRef = useRef(null);
+export default function LocationInput({ add }) {
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState([])
+  const [status, setStatus] = useState('')
+  const pending = useRef(null)
+  useEffect(() => () => pending.current?.abort(), [])
 
-  const handleSearch = (e) => {
-    const q = e.target.value;
-    setQuery(q);
+  function reset(value) {
+    pending.current?.abort()
+    setQuery(value)
+    setResults([])
+    setStatus('')
+  }
 
-    if (debounceRef.current) {
-      clearTimeout(debounceRef.current);
+  async function search(event) {
+    event.preventDefault()
+    if (!query.trim()) return
+    reset(query)
+    const controller = new AbortController()
+    pending.current = controller
+    setStatus('loading')
+    try {
+      const hits = await searchAddress(query.trim(), controller.signal)
+      if (controller.signal.aborted) return
+      setResults(hits)
+      setStatus(hits.length ? '' : 'No locations found. Try another name.')
+    } catch {
+      if (!controller.signal.aborted) setStatus('Search failed. Try again or drop a pin on the map.')
     }
-
-    if (q.length < 3) {
-      setResults([]);
-      return;
-    }
-
-    debounceRef.current = setTimeout(async () => {
-      try {
-        const response = await fetch(
-          `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(
-            q
-          )}`
-        );
-        const data = await response.json();
-        setResults(data);
-      } catch (err) {
-        console.error("Nominatim error", err);
-      }
-    }, 1000);
-  };
-
-  const handleSelect = (place) => {
-    const { lat, lon, display_name } = place;
-    setLocations([
-      ...locations,
-      { lat: parseFloat(lat), lng: parseFloat(lon), name: display_name },
-    ]);
-    setQuery("");
-    setResults([]);
-  };
+  }
 
   return (
-    <div className="relative w-full">
-      <input
-        type="text"
-        placeholder="Cari lokasi"
-        className="input input-bordered w-full"
-        value={query}
-        onChange={handleSearch}
-      />
-      {results.length > 0 && (
-        <ul className="absolute bg-base-100 shadow rounded w-full mt-1 z-50 max-h-60 overflow-y-auto">
-          {results.map((place, idx) => (
-            <li
-              key={idx}
-              onClick={() => handleSelect(place)}
-              className="px-2 py-1 hover:bg-base-200 cursor-pointer text-sm"
-            >
-              {place.display_name}
-            </li>
-          ))}
-        </ul>
+    <form
+      onSubmit={search}
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') reset('')
+      }}
+    >
+      <div className="search-box flex items-center gap-2">
+        <Search size={19} />
+        <input
+          aria-label="Search for a location"
+          placeholder="Address or place"
+          value={query}
+          onChange={(e) => reset(e.target.value)}
+        />
+        {query && (
+          <button className="icon" type="button" aria-label="Clear search" onClick={() => reset('')}>
+            <X size={16} />
+          </button>
+        )}
+        <button type="submit" className="search-btn" disabled={status === 'loading'}>
+          {status === 'loading' ? (
+            <LoaderCircle aria-label="Searching" className="animate-spin" size={18} />
+          ) : (
+            'Search'
+          )}
+        </button>
+      </div>
+      {status && status !== 'loading' && (
+        <p className="search-msg" role="status">
+          {status}
+        </p>
       )}
-    </div>
-  );
+      {results.map((place, i) => (
+        <button type="button" className="hit" key={i} onClick={() => add(place)}>
+          <MapPin size={17} />
+          <span>{place.name}</span>
+        </button>
+      ))}
+    </form>
+  )
 }
