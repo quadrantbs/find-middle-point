@@ -54,6 +54,7 @@ function CopyLink({ target, label }) {
 }
 
 export default function PlaceRecommendationList({
+  sample,
   result,
   locations,
   places,
@@ -69,6 +70,12 @@ export default function PlaceRecommendationList({
         <h2>Nearby places</h2>
         <CopyLink key={mapsLink(center)} target={center} label="Copy midpoint link" />
       </div>
+      {sample && (
+        <div className="example-note">
+          <span>Bandung · Sample places</span>
+          <button className="link" onClick={() => changeOptions({ sample: false })}>Search live <ArrowUpRight size={14} /></button>
+        </div>
+      )}
       <div className="search-options">
         <select
           value={options.category}
@@ -116,7 +123,7 @@ export default function PlaceRecommendationList({
         </div>
       ) : !places.length ? (
         <p className="notice" role="status">
-          No matching places within {formatDistance(result.radius)}.
+          {sample ? 'No samples in this category. Try Search live.' : 'No matching places within ' + formatDistance(result.radius) + '.'}
         </p>
       ) : (
         <p>{formatDistance(result.radius)} radius · Straight-line distances from each pin</p>

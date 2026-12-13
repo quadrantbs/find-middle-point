@@ -12,6 +12,8 @@ Find a place to meet when everyone starts somewhere different. Drop two or more 
 2. Switch between **Closest to midpoint** and **Balance distances**. Each number on a place card matches a starting pin on the map.
 3. Select a place to see it on the map. Use **Copy link** to share the destination, or **Copy midpoint link** to share the orange pin. Both links contain only the destination coordinates.
 
+The example ranks seven saved places from [© OpenStreetMap contributors](https://www.openstreetmap.org/copyright) (ODbL, 13 December 2026). It works even if the live venue search is unavailable. Choose **Search live**, change the radius, or move a pin to query Overpass. The map still loads tiles over the network.
+
 To try your own locations, select **Reset**. Enter an address and press **Search**, or click the map and drag a pin to adjust it. On a phone, collapse the panel to see more of the map.
 
 <details>

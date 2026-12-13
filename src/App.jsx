@@ -10,10 +10,7 @@ import LocationInput from './components/LocationInput'
 import LocationList from './components/LocationList'
 import PlaceRecommendationList from './components/PlaceRecommendationList'
 
-const example = [
-  { id: 'a', name: 'Gedung Sate, Bandung', lat: -6.90248, lng: 107.61881 },
-  { id: 'b', name: 'Alun-Alun Bandung, Bandung', lat: -6.92186, lng: 107.60695 },
-]
+import { example, examplePlaces, isExample } from './utils/example'
 
 function usePlaces(center, fixedRadius) {
   const [result, setResult] = useState(null)
@@ -64,7 +61,9 @@ export default function App() {
   const pending = useRef(new Map())
   const help = useRef(null)
   const center = locations.length > 1 ? calculateMiddlePoint(locations) : null
-  const result = usePlaces(center, options.radius)
+  const sample = options.sample && !options.radius && isExample(locations)
+  const live = usePlaces(sample ? null : center, options.radius)
+  const result = sample ? { radius: 400, places: examplePlaces(center) } : live
   const places = recommendations(result.places || [], locations, options)
 
   function changeSession(patch) {
@@ -76,7 +75,7 @@ export default function App() {
   }
 
   function update(next, settings = {}) {
-    changeSession({ locations: next, ...settings })
+    changeSession({ locations: next, options: { ...options, sample: false }, ...settings })
     setFocus(null)
     setCollapsed(false)
   }
@@ -181,7 +180,7 @@ export default function App() {
                   : 'Search for at least two locations or drop pins on the map to find your midpoint.'}
               </p>
               {!locations.length && (
-                <button className="demo" onClick={() => update(example)}>
+                <button className="demo" onClick={() => update(example, { options: { ...defaultOptions, sample: true } })}>
                   <Route size={18} /> Try the Bandung example <ArrowRight size={16} />
                 </button>
               )}
@@ -190,10 +189,11 @@ export default function App() {
             <p className="notice">These locations have no unique midpoint. Move a pin to find one.</p>
           ) : (
             <PlaceRecommendationList
+              sample={sample}
               {...{ result, locations, places, select, center, options, focus }}
               changeOptions={(patch) => {
                 setFocus(null)
-                changeSession({ options: { ...options, ...patch } })
+                changeSession({ options: { ...options, ...patch, ...(patch.radius ? { sample: false } : {}) } })
               }}
             />
           )}

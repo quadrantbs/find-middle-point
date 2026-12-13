@@ -50,6 +50,7 @@ export function readSession() {
               : '',
           radius: fixedRadii.includes(options?.radius) ? options.radius : 0,
           balanced: options?.balanced === true,
+          ...(options?.sample === true ? { sample: true } : {}),
         },
         layers: {
           origins: layers?.origins !== false,
