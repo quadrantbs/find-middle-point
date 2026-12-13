@@ -1,73 +1,91 @@
 # Find Middle Point
 
-Cari tempat ketemuan dari dua lokasi atau lebih. Aplikasi menghitung titik tengah geografis dan membandingkan jarak garis lurus tiap orang ke kafe, restoran, tempat makan cepat saji, mal, atau bioskop.
+Find a place to meet when everyone starts somewhere different. Drop two or more pins, compare nearby cafés and restaurants, and share a Google Maps link with the group.
 
-## Jalankan secara lokal
+**[Open the live map](https://find-middle-point.vercel.app/)** · [How it works](#how-it-works) · [Run locally](#run-locally) · [Privacy](#privacy-and-external-services)
 
-Gunakan Node.js 22.13+ pada seri 22 atau Node.js 24 dan npm. Pengembangan ini diuji di Node.js 22.16.0.
+![Dark map of Bandung showing two starting points, the midpoint, and cafés ranked by the longest distance to each one](docs/dark.jpg)
+
+## Try it in Bandung
+
+1. Open the [live map](https://find-middle-point.vercel.app/) and select **Try the Bandung example**. The numbered pins mark Gedung Sate and Alun-Alun Bandung. The orange pin marks their midpoint.
+2. Switch between **Closest to midpoint** and **Balance distances**. Each number on a place card matches a starting pin on the map.
+3. Select a place to see it on the map. Use **Copy link** to share the destination, or **Copy midpoint link** to share the orange pin. Both links contain only the destination coordinates.
+
+To try your own locations, select **Reset**. Enter an address and press **Search**, or click the map and drag a pin to adjust it. On a phone, collapse the panel to see more of the map.
+
+<details>
+<summary>View the starting screen in light mode</summary>
+
+![Light map of Bandung with the address search field and the Try the Bandung example button](docs/light.jpg)
+
+Choose **Light**, **Dark**, or **Use system theme** with the controls above the map. Use **Layers** to show or hide starting points, the midpoint and search radius, or nearby places.
+
+</details>
+
+## How it works
+
+Every starting point has equal weight. The app converts coordinates to unit vectors, averages them, and converts the result back to latitude and longitude. If the vectors cancel out, move one pin to give the group a unique midpoint.
+
+| Sort order | What comes first |
+| --- | --- |
+| **Closest to midpoint** | The place nearest the orange pin. |
+| **Balance distances** | The place with the shortest distance from its farthest starting pin. The midpoint breaks ties. |
+
+In the screenshot, Point Coffee is 1,405 m from one pin and 1,152 m from the other. Kopi Kenangan is 1,216 m and 1,421 m away. **Balance distances** ranks Point Coffee first because the longest distance is 16 m shorter.
+
+Distances use the [Haversine formula](src/utils/places.js) and measure straight-line distance over the Earth’s surface. Check **Google Maps** for routes and travel times.
+
+### Search area
+
+**Auto radius** starts at 400 m. If fewer than five named places qualify, the search expands to 800 m, 1.6 km, 3.2 km, and finally 5 km. A fixed radius of 500 m, 1 km, 2 km, 3 km, or 5 km runs a single search.
+
+The app filters and ranks the results in that area before showing up to ten places. If a category has no matches, try a larger radius. If the service times out, the midpoint stays visible and **Try again** repeats the search.
+
+## Run locally
+
+The app uses React 19, React Leaflet, Tailwind CSS 4, and Vite 8. Use Node.js 22.13+ on the 22.x line or Node.js 24 with npm. The default setup needs an internet connection and no API key.
 
 ```sh
+git clone https://github.com/quadrantbs/find-middle-point.git
+cd find-middle-point
 npm ci
 npm run dev
 ```
 
-Buka URL lokal yang dicetak Vite. Pilih **Coba contoh Bandung** untuk mencoba Gedung Sate dan Alun-Alun Bandung. Peta, alamat, dan rekomendasi memerlukan internet.
+Open the local URL printed by Vite.
 
-- Ketik nama tempat, tekan Enter atau **Cari**, lalu pilih hasilnya. Alternatifnya, klik peta untuk menaruh pin dan geser pin untuk mengoreksinya.
-- Setelah ada dua lokasi, pin oranye menandai titik tengah. Garis putus-putus menghubungkan pin awal ke titik itu.
-- Pilih kategori, lalu klik nama tempat untuk memusatkan peta. Nomor di samping jarak mengacu pada nomor pin awal. Gunakan tautan Google Maps untuk memeriksa rute sebenarnya.
-- **Dekat titik tengah** mengurutkan tempat dari pusat geografis. **Jarak terjauh terkecil** membandingkan jarak terpanjang dari semua pin ke setiap tempat. Misalnya, tempat dengan jarak 1 km dan 2 km akan muncul sebelum tempat dengan jarak 500 m dan 3 km. Jika sama, tempat yang lebih dekat ke pusat muncul dahulu.
-- Pilih radius otomatis atau tetapkan 500 m, 1 km, 2 km, 3 km, atau 5 km dari titik tengah. Pilihan tetap berlaku saat pin digeser. **Atur ulang** mengembalikan pengaturan awal.
-- **Salin titik tengah** dan **Salin tautan** menghasilkan tautan Google Maps yang hanya memuat koordinat tujuan. Kamu bisa menyalin titik tengah meskipun layanan rekomendasi sedang gagal. Jika browser menolak akses papan klip, salin langsung dari kolom yang muncul.
-- Di HP, gunakan panah pada panel untuk memperluas peta atau membuka kembali daftar.
-
-## Tema dan sesi
-
-Gunakan ikon matahari, bulan, atau monitor pada peta untuk memilih **Terang**, **Gelap**, atau **Ikuti sistem**. Pilihan awal mengikuti sistem. Tema gelap mewarnai ulang ubin OpenStreetMap di browser tanpa mengganti penyedia peta.
-
-Browser menyimpan tema, nama dan koordinat pin, kategori, radius, urutan hasil, dan pilihan lapisan di `localStorage` untuk situs ini. Saat halaman dibuka kembali di browser dan alamat situs yang sama, aplikasi memulihkan sesi dan mencari rekomendasi terbaru jika ada minimal dua pin. Teks yang sedang diketik dan daftar hasil tidak disimpan. Pin yang alamatnya belum selesai dicari memakai koordinat sebagai label.
-
-Pada perangkat bersama, pilih **Atur ulang** untuk menghapus sesi dari browser setelah selesai. Tema tetap tersimpan. Jika penyimpanan diblokir atau penuh, perubahan masih berlaku selama halaman terbuka. Periksa peringatan karena sesi lama bisa tetap ada.
-
-## Cara kerja
-
-React dan React Leaflet menampilkan peta OpenStreetMap. Vite dan Tailwind CSS menangani build dan tampilan. Tidak ada akun atau database aplikasi.
-
-Titik tengah diperoleh dari rata-rata vektor satuan koordinat di permukaan bola. Tiap titik berbobot sama. Untuk titik yang saling berlawanan dan tidak memiliki arah rata-rata, geser satu pin. Jarak memakai rumus Haversine dan tidak memperhitungkan jalan, lalu lintas, atau waktu tempuh.
-
-Pencarian otomatis mulai dari 400 m, lalu 800 m, 1,6 km, 3,2 km, hingga 5 km. Pencarian berhenti saat menemukan sedikitnya lima tempat bernama atau mencapai batas radius. Radius tetap hanya menjalankan satu pencarian. Aplikasi memfilter dan mengurutkan seluruh hasil dalam radius terakhir sebelum menampilkan maksimal sepuluh tempat. Ketersediaan dan kelengkapan data mengikuti OpenStreetMap.
-
-## Layanan luar dan privasi
-
-Gunakan lokasi publik dan hindari alamat pribadi. Aplikasi lokal ini tidak membutuhkan API key. Layanan publik bisa lambat atau menolak permintaan. Jika rekomendasi gagal, titik tengah tetap bisa dilihat dan tombol **Coba lagi** tersedia.
-
-| Layanan | Data yang diterima |
+| Command | Purpose |
 | --- | --- |
-| [OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/) | Ubin peta untuk area yang ditampilkan |
-| [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) | Teks pencarian setelah dikirim, atau koordinat pin yang ditempatkan dan digeser |
-| [Overpass VK Maps](https://wiki.openstreetmap.org/wiki/Overpass_API#Instances_with_global_data_coverage) | Batas area di sekitar titik tengah dan jenis tempat. Di dekat kutub atau garis tanggal, koordinat tengah dan radius |
-| Google Maps | Koordinat tujuan saat tautan dibuka |
+| `npm test` | Run offline tests for midpoint math, ranking, search behavior, and saved sessions. |
+| `npm run lint` | Check the source with ESLint. |
+| `npm run build` | Create the static production build in `dist/`. |
+| `npm run preview` | Serve the production build locally. |
 
-**Batas Nominatim publik** berlaku untuk seluruh aplikasi, maksimal satu permintaan per detik dan tanpa autocomplete. Antrean dan cache di memori hanya mengatur satu halaman. Untuk penggunaan banyak pengguna, sediakan layanan yang sesuai atau proxy dengan pembatasan global dan cache sebelum merilis aplikasi. Baca kebijakan setiap penyedia terlebih dahulu.
+## Privacy and external services
 
-Untuk mengganti penyedia, buat `.env.local` di akar repo, isi variabel yang diperlukan dengan endpoint yang kompatibel, lalu jalankan ulang Vite. Untuk build statis, lakukan build ulang. Variabel berawalan `VITE_` terlihat oleh browser. Jangan masukkan kredensial.
+The app stores pin names and coordinates, filters, sort order, map layers, and theme in `localStorage` for the current site and browser. Reloading restores the pins and requests fresh recommendations. **Reset** clears the session and keeps the theme. On a shared device, check for storage warnings before leaving.
+
+Use public landmarks when possible. The following services receive location information.
+
+| Service | Data sent |
+| --- | --- |
+| [OpenStreetMap](https://operations.osmfoundation.org/policies/tiles/) | Tile requests for the visible map area. |
+| [Nominatim](https://operations.osmfoundation.org/policies/nominatim/) | Submitted search text or coordinates of pins you drop or move. The app requests English addresses when available. |
+| [VK Maps Overpass](https://wiki.openstreetmap.org/wiki/Overpass_API#Instances_with_global_data_coverage) | Place categories and the search area around the midpoint. Near a pole or the date line, the query uses the midpoint and radius. |
+| Google Maps | Destination coordinates when someone opens a link. |
+
+### Provider configuration
+
+The [public Nominatim policy](https://operations.osmfoundation.org/policies/nominatim/) prohibits autocomplete and limits the **entire application** to one request per second. The built-in queue and cache cover a single page. For concurrent use, configure a suitable provider or a proxy with shared rate limiting and caching.
+
+To override the defaults, set either variable in `.env.local` and restart Vite. Rebuild static deployments after changing these values. Vite exposes `VITE_` values to browsers, so keep credentials out of them.
 
 ```dotenv
 VITE_GEOCODER_URL=https://nominatim.openstreetmap.org
 VITE_OVERPASS_URL=https://maps.vk.com/osm/tools/overpass/api/interpreter
 ```
 
-Geocoder harus mendukung `/search` dan `/reverse` dalam format jsonv2. Overpass harus menerima POST form dengan parameter `data`. Keduanya perlu mengizinkan akses dari origin aplikasi.
+The geocoder must support `/search` and `/reverse` with `jsonv2` responses. The Overpass endpoint must accept a form-encoded POST with a `data` field. Both services must allow requests from the app’s origin.
 
-## Validasi
-
-```sh
-npm test
-npm run lint
-npm run build
-npm run preview
-```
-
-Tes Node.js memeriksa koordinat, jarak, peringkat tempat, radius, dan kondisi gagal tanpa menghubungi layanan luar. Untuk pengujian browser, coba contoh Bandung, filter kategori, geser pin, lalu hapus satu lokasi. Rekomendasi harus hilang ketika lokasi tersisa satu.
-
-Data peta © [kontributor OpenStreetMap](https://www.openstreetmap.org/copyright).
+Map data in the app and screenshots © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright).
